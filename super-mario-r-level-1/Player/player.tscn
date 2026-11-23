@@ -5,6 +5,9 @@
 [ext_resource type="Texture2D" uid="uid://5o448b341mw" path="res://Player/Mario/marioSmall.png" id="2_k53q1"]
 [ext_resource type="Texture2D" uid="uid://bv3jfiaya11ns" path="res://Player/Mario/jump_mario_small.png" id="3_fhl08"]
 [ext_resource type="Texture2D" uid="uid://ceboc7w55w080" path="res://Player/Mario/small_run.png" id="4_vtle1"]
+[ext_resource type="Texture2D" uid="uid://gbao00jlrmrc" path="res://Player/Mario/big_idle.png" id="6_fhl08"]
+[ext_resource type="Texture2D" uid="uid://d3f8x3362dd1u" path="res://Player/Mario/big_Jump.png" id="6_od3ui"]
+[ext_resource type="Texture2D" uid="uid://dymmqgv3ghlax" path="res://Player/Mario/big_walk.png" id="7_00tjw"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a1xm4"]
 atlas = ExtResource("4_vtle1")
@@ -69,18 +72,72 @@ size = Vector2(13, 15)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fhl08"]
 size = Vector2(13, 2)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_x3vf3"]
+atlas = ExtResource("7_00tjw")
+region = Rect2(0, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_apopc"]
+atlas = ExtResource("7_00tjw")
+region = Rect2(16, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5htga"]
+atlas = ExtResource("7_00tjw")
+region = Rect2(32, 0, 16, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_vtle1"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_od3ui")
+}],
+"loop": 1,
+"name": &"Jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x3vf3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_apopc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5htga")
+}],
+"loop": 1,
+"name": &"WalkRun",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_fhl08")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vtle1"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_od3ui"]
+size = Vector2(16, 2)
+
+[sub_resource type="SeparationRayShape2D" id="SeparationRayShape2D_fhl08"]
+length = 8.0
+
 [node name="Player" type="CharacterBody2D" unique_id=969002222]
 collision_layer = 2
 script = ExtResource("1_gwnis")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1158907401]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1158907401 groups=["Small"]]
 sprite_frames = SubResource("SpriteFrames_xixvl")
 animation = &"Idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=203970828]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=203970828 groups=["Small"]]
 shape = SubResource("CapsuleShape2D_vxp08")
 
-[node name="Area2D" type="Area2D" parent="." unique_id=1514208763 groups=["Hurtbox"]]
+[node name="Area2D" type="Area2D" parent="." unique_id=1514208763 groups=["Hurtbox", "Small"]]
 collision_layer = 2
 collision_mask = 0
 
@@ -88,10 +145,36 @@ collision_mask = 0
 position = Vector2(0.5, 0.5)
 shape = SubResource("RectangleShape2D_k53q1")
 
-[node name="Stompzone" type="Area2D" parent="." unique_id=1494914564]
+[node name="Stompzone" type="Area2D" parent="." unique_id=1494914564 groups=["Small"]]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Stompzone" unique_id=1130983519]
 position = Vector2(0.5, 9)
 shape = SubResource("RectangleShape2D_fhl08")
+
+[node name="BigSprite" type="AnimatedSprite2D" parent="." unique_id=2009033022 groups=["Big"]]
+visible = false
+position = Vector2(0, -8)
+sprite_frames = SubResource("SpriteFrames_vtle1")
+animation = &"Jump"
+
+[node name="Area2D2" type="Area2D" parent="." unique_id=1628692616 groups=["Big"]]
+visible = false
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D2" unique_id=226772647]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_vtle1")
+
+[node name="StompZoneBig" type="Area2D" parent="." unique_id=295381648]
+visible = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StompZoneBig" unique_id=2125297691]
+position = Vector2(0, 9)
+shape = SubResource("RectangleShape2D_od3ui")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="." unique_id=178660657]
+shape = SubResource("SeparationRayShape2D_fhl08")
+one_way_collision = true
 
 [connection signal="area_entered" from="Stompzone" to="." method="_on_stompzone_area_entered"]

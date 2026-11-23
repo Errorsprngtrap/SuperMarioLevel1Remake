@@ -15,6 +15,7 @@ enum PowerState{Small,Super,FireMan,Mini,StarMan,Giant}
 @export var currentPowerState:PowerState = PowerState.Small
 
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
+@onready var big_sprite: AnimatedSprite2D = $BigSprite
 
 func _physics_process(delta: float) -> void:
 	if !Dead:
@@ -32,6 +33,8 @@ func _physics_process(delta: float) -> void:
 func idle_State() -> void:
 	print("Entering Idle")
 	currentState = State.IDLE
+	animated_sprite_2d.play("Idle")
+	big_sprite.play("idle")
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		get_jump()
 	if get_input() != 0 :
@@ -56,9 +59,14 @@ func walk_State() -> void:
 	else:
 		SPEED -= SpeedAcceleration
 		
+		
 	SPEED = clampf(SPEED,SPEEDMin,SPEEDMax)
 	
 	velocity.x = dir * SPEED
+	
+	
+	animated_sprite_2d.play("Walk_Run")
+	big_sprite.play("WalkRun")
 	
 	
 func jump_State() -> void:
@@ -86,6 +94,8 @@ func get_input() -> float:
 
 func get_jump() -> void:
 	print("Entering Jump")
+	animated_sprite_2d.play("Jump")
+	big_sprite.play("Jump")
 	velocity.y = JUMP_VELOCITY
 	currentState = State.JUMP
 
@@ -118,12 +128,27 @@ func _on_stompzone_area_entered(area: Area2D) -> void:
 		ennemy.damage()
 
 func Powering(newPowerState:PowerState)->void:
+	if currentPowerState == PowerState.Giant:
+		return
+	
+	
+	
 	currentPowerState = newPowerState
 	print(currentPowerState)
 	if currentPowerState == PowerState.Mini:
 		scale = scale/2
 		
-	#if currentPowerState == PowerState.Super:
+	if currentPowerState == PowerState.Super:
+		superShroom()
 		
-	
-	
+func superShroom() -> void:
+	for node in find_children("*", "", true, false):
+		if node.is_in_group("Big"):
+			_set_active(node, true)
+		elif node.is_in_group("Small"):
+			_set_active(node, false)
+
+func _set_active(node: Node, active: bool) -> void:
+	if node is CollisionShape2D:
+		node.set_deferred("disabled", not active)
+	node.visible = active
