@@ -100,9 +100,13 @@ func get_jump() -> void:
 	currentState = State.JUMP
 
 func Damage()-> void:
-	if currentPowerState == PowerState.Small and !Dead:
+	if (currentPowerState == PowerState.Small or currentPowerState == PowerState.Mini) \
+	and !Dead:
+		print("hey")
 		Dead = true
 		Death()
+	else:
+		normalSize()
 	
 func Death()-> void:
 	animated_sprite_2d.play("Death")
@@ -131,8 +135,6 @@ func Powering(newPowerState:PowerState)->void:
 	if currentPowerState == PowerState.Giant:
 		return
 	
-	
-	
 	currentPowerState = newPowerState
 	print(currentPowerState)
 	if currentPowerState == PowerState.Mini:
@@ -147,6 +149,13 @@ func superShroom() -> void:
 			_set_active(node, true)
 		elif node.is_in_group("Small"):
 			_set_active(node, false)
+
+func normalSize() -> void:
+	for node in find_children("*", "", true, false):
+		if node.is_in_group("Big"):
+			_set_active(node, false)
+		elif node.is_in_group("Small"):
+			_set_active(node, true)
 
 func _set_active(node: Node, active: bool) -> void:
 	if node is CollisionShape2D:
